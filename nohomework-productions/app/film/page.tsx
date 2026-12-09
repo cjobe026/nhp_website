@@ -44,6 +44,19 @@ function FilmPageContent() {
     );
   }
 
+  if (!filmName || !filmData) {
+    return (
+      <div className="min-h-screen bg-white px-4 pt-24 pb-8">
+        <div className="max-w-6xl mx-auto text-center">
+          <h1 className="text-2xl font-bold mb-4">Film not found</h1>
+          <Link href="/films" className="text-blue-600 hover:text-blue-800">
+            Back to Movies
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-white px-4 pt-24 pb-8">
       <div className="max-w-6xl mx-auto">
@@ -88,7 +101,8 @@ function FilmPageContent() {
               ></iframe>
             ) : (
               <img 
-                src={filmData.Image_src}
+                // Films created in the CMS have a poster but no Image_src still.
+                src={filmData.Image_src || filmData.posterPath}
                 alt={`${filmData.name} Still`}
                 className="w-full h-[500px] rounded-lg shadow-lg object-cover"
               />

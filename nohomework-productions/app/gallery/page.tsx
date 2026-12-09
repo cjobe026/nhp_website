@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { VideoIcon, PosterIcon } from '../components/Icons';
+import { getFilms } from '../../lib/firestore';
 
 const galleryData: Record<string, { images: Array<{ src: string; alt: string; type: string; height: string; artist?: string; artistInfo?: string }> }> = {
   'collect call': {
@@ -64,12 +65,41 @@ function GalleryContent() {
   const [filmData, setFilmData] = useState<{ images: Array<{ src: string; alt: string; type: string; height: string; artist?: string; artistInfo?: string }> } | null>(null);
   const [filter, setFilter] = useState('BTS');
 
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
-    if (filmName) {
+    async function loadGallery() {
+      if (!filmName) {
+        setLoading(false);
+        return;
+      }
       const data = galleryData[filmName.toLowerCase() as keyof typeof galleryData];
-      setFilmData(data);
+      if (data) {
+        setFilmData(data);
+        setLoading(false);
+        return;
+      }
+      // Films added in the CMS have no hardcoded gallery yet, so show their poster.
+      try {
+        const films = await getFilms();
+        const film = films.find(f => f.name === filmName);
+        if (film?.posterPath) {
+          setFilmData({ images: [{ src: film.posterPath, alt: `${film.name} Poster`, type: 'Poster', height: 'tall' }] });
+          setFilter('Poster');
+        }
+      } catch (err) {
+        console.error('Failed to load film for gallery:', err);
+      }
+      setLoading(false);
     }
+    loadGallery();
   }, [filmName]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white pt-24 flex items-center justify-center text-black">Loading...</div>
+    );
+  }
 
   if (!filmName || !filmData) {
     return (

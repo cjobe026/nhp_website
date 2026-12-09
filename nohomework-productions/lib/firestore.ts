@@ -31,6 +31,7 @@ export interface Film {
   posterPath: string;
   Awards: string[];
   YouTubeLink: string;
+  fullMovieLink?: string;
   Synopsis: string;
   Status: string;
   TimelinePosition?: number;
