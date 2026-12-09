@@ -2,6 +2,20 @@ import { getEvents } from '@/lib/firestore';
 
 export const revalidate = 60;
 
+// The CMS saves event dates as YYYY-MM-DD; show them as "February 27, 2026".
+// Dates already written out (e.g. "January 24, 2025") are left unchanged.
+function formatDate(date: string): string {
+  if (!date) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    // Parse and format in UTC so the day doesn't shift with the build machine's time zone.
+    const parsed = new Date(`${date}T00:00:00Z`);
+    if (!isNaN(parsed.getTime())) {
+      return parsed.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+    }
+  }
+  return date;
+}
+
 export default async function Events() {
   const allEvents = await getEvents();
   const upcomingEvents = allEvents.filter(event => event.status === 'upcoming');
@@ -36,7 +50,7 @@ export default async function Events() {
                       <p className="text-gray-300 text-lg mb-1">{event.subtitle}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-yellow-400 font-bold text-lg">{event.date}</p>
+                      <p className="text-yellow-400 font-bold text-lg">{formatDate(event.date)}</p>
                       <p className="text-yellow-400 text-sm">{event.time}</p>
                     </div>
                   </div>
@@ -93,7 +107,7 @@ export default async function Events() {
                       <p className="text-gray-300 mb-1">{event.subtitle}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-gray-400 font-semibold">{event.date}</p>
+                      <p className="text-gray-400 font-semibold">{formatDate(event.date)}</p>
                       <p className="text-gray-500 text-sm">{event.time}</p>
                     </div>
                   </div>
