@@ -3,7 +3,9 @@ export default function About() {
       {
         name: 'Wesley Boone',
         role: 'Director & Executive Producer',
-        imageUrl: '/wes.jpeg',
+        imageUrl: '/wesley.jpg',
+        // Landscape photo with Wesley on the right; shift the square crop toward him.
+        imagePosition: 'right center',
         about: 'The leader of the NHP pack, Wesley spearheads the creative direction of the company, helping cultivate projects alongside Caleb and Justus while continuing to grow as a filmmaker.',
       },
       {
@@ -26,7 +28,7 @@ export default function About() {
         <section className="w-full max-w-4xl mx-auto text-center py-12 px-6">
           <h2 className="text-4xl font-bold mb-6">About NHP</h2>
           <p className="text-xl leading-relaxed text-gray-700">
-            No Homework Productions is a Louisiana-based film production studio founded by Wesley Boone, Justus Boone, Caleb Jobe, and Ian Jobe. What began as kids making films in the backyard has grown into a creative outlet dedicated to impactful storytelling and meaningful collaboration. NHP is focused on cultivating a community of local creators that share a passion for independent filmmaking while focusing telling stories that genuinely connect with audiences.
+            No Homework Productions is a Louisiana-based film production studio founded by Wesley Boone, Justus Boone, Caleb Jobe, and Ian Jobe. No Homework Productions grew out of a childhood love for backyard movie-making and a drive to tell meaningful stories. Today, we are a home for local independent filmmakers united by a shared purpose: collaborating on authentic, compelling films that leave a lasting impression.
           </p>
         </section>
   
@@ -40,6 +42,7 @@ export default function About() {
                   <a href="https://www.imdb.com/name/nm12478593" target="_blank" rel="noopener noreferrer">
                     <img
                       className="w-64 h-64 mx-auto rounded-xl shadow-lg mb-4 object-cover hover:opacity-80 transition-opacity cursor-pointer"
+                      style={{ objectPosition: member.imagePosition }}
                       src={member.imageUrl}
                       alt={member.name}
                     />
