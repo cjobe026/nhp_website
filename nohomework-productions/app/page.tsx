@@ -4,6 +4,18 @@ import HomeCarousel from './components/HomeCarousel';
 
 export const revalidate = 60;
 
+// Latest films first: newest Year, then highest TimelinePosition within a year.
+// Films added in the CMS have no TimelinePosition, so they count as the newest in their year.
+function latestFilms<T extends { Year: string; TimelinePosition?: number; hidden?: boolean }>(films: T[], count: number): T[] {
+  return films
+    .filter(film => !film.hidden)
+    .sort((a, b) =>
+      (parseInt(b.Year) || 0) - (parseInt(a.Year) || 0) ||
+      (b.TimelinePosition ?? Infinity) - (a.TimelinePosition ?? Infinity)
+    )
+    .slice(0, count);
+}
+
 export default async function Home() {
   const films = await getFilms();
   const articles = await getCarouselArticles();
@@ -20,12 +32,12 @@ export default async function Home() {
           <h2 className="text-4xl font-bold text-center mb-16 text-black font-thin tracking-wide">RELEASES</h2>
           
           <div className="relative pt-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 pb-6">
-              {films.filter(film => film.TimelinePosition && !film.hidden).sort((a, b) => (b.TimelinePosition || 0) - (a.TimelinePosition || 0)).slice(0, 4).map((film, index) => {
-                const posterPath = film.posterPath || `/scene-photos/${film.name.toLowerCase().replace(' ', '-')}/poster1.jpg`;
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-12 pb-6">
+              {latestFilms(films, 5).map((film) => {
+                const posterPath = film.posterPath || `/scene-photos/${film.name.toLowerCase().replace(/\s+/g, '-')}/poster1.jpg`;
                 
                 return (
-                  <div key={index} className="relative pt-6 pb-6 max-w-56 mx-auto">
+                  <div key={film.id} className="relative pt-6 pb-6 max-w-56 mx-auto">
                     <div className="text-center mb-4">
                       <span className="text-2xl font-bold text-gray-800">{film.Year}</span>
                     </div>
